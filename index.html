@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VTMB Terminal - Elias Vox / Andross Vespii [Malkavian]</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Premium Google Fonts for Gothic, Digital and Monospaced terminals -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;850;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@500;750;900&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        .gothic-header {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.12em;
+        }
+        .terminal-font {
+            font-family: 'Courier Prime', monospace;
+        }
+        .digital-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .madness-font {
+            font-family: 'Special Elite', cursive;
+        }
+
+        /* Scanline overlay for high-tech retro CRT screen aesthetic */
+        .scanline-overlay::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%), linear-gradient(90deg, rgba(239, 68, 68, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 9999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Dynamic staged borders */
+        .attr-staged-glow {
+            border-color: #ef4444 !important;
+            background-color: rgba(153, 27, 27, 0.25) !important;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
+            transform: scale(1.02);
+        }
+
+        .skill-staged-glow {
+            border-color: #f59e0b !important;
+            background-color: rgba(146, 64, 14, 0.2) !important;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+            transform: scale(1.02);
+        }
+
+        /* High-Contrast Slash Indicators styling */
+        .slash-fill-red {
+            color: #ef4444;
+            font-weight: 900;
+            text-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+        }
+        .slash-fill-amber {
+            color: #f59e0b;
+            font-weight: 900;
+            text-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+        }
+        .slash-fill-emerald {
+            color: #10b981;
+            font-weight: 900;
+            text-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+        }
+        .slash-empty {
+            color: #27272a;
+            font-weight: 400;
+        }
+
+        /* Tab highlights */
+        .tab-btn-active {
+            color: #ef4444 !important;
+            border-bottom-color: #ef4444 !important;
+            background-color: rgba(153, 27, 27, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="bg-[#060608] text-zinc-100 terminal-font min-h-screen pb-16 relative overflow-y-auto scanline-overlay">
+
+    <!-- ATMOSPHERIC BACKGROUND RADIALS -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-[0.07] z-0 overflow-hidden">
+        <div class="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-red-950 rounded-full blur-[200px]"></div>
+        <div class="absolute bottom-10 right-10 w-[500px] h-[500px] bg-purple-950 rounded-full blur-[160px]"></div>
+    </div>
+
+    <!-- MAIN APP BAR HEADER -->
+    <header class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-850 px-4 py-3.5 shadow-2xl backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded bg-gradient-to-br from-red-950 to-zinc-950 flex flex-col items-center justify-center border border-red-900/80 shadow-md">
+                    <span class="gothic-header text-red-500 font-bold text-2xl leading-none">Ψ</span>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <h1 class="gothic-header text-base sm:text-lg font-bold text-zinc-100 tracking-wider leading-none">ANDROSS VESPII</h1>
+                        <span class="text-[10px] text-zinc-500 font-mono">ID: ELIAS VOX</span>
+                    </div>
+                    <p class="text-[9px] text-red-500/90 font-mono uppercase tracking-widest font-bold mt-1">
+                        Malkavian Radio Engineer • Gen 12 • Sandman Predator
+                    </p>
+                </div>
+            </div>
+
+            <!-- Web Audio ambient synth hum controller -->
+            <div class="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs">
+                <div class="flex items-center gap-2">
+                    <span id="synth-status-led" class="w-2.5 h-2.5 rounded-full bg-zinc-700 animate-pulse"></span>
+                    <button onclick="toggleOscillatorHum()" class="font-bold hover:text-red-400 transition-colors uppercase text-[9px] tracking-widest text-zinc-300">
+                        Synth Pitch: <span id="synth-status-txt" class="text-zinc-500">OFF</span>
+                    </button>
+                </div>
+                <div class="h-5 w-[1px] bg-zinc-800"></div>
+                <div class="text-[9px] text-zinc-400 font-bold flex gap-1 font-mono">
+                    <span>OSC:</span>
+                    <span id="hz-readout" class="text-red-500 font-bold">110Hz</span>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS SWITCHER (Visible on all devices for clean multi-widget experience) -->
+    <div class="sticky top-[71px] z-40 bg-zinc-950 border-b border-zinc-850 grid grid-cols-4 text-center text-[9px] sm:text-xs font-mono font-bold tracking-widest">
+        <button id="btn-tab-sheet" onclick="tabViewSwitcher('sheet')" class="py-3.5 text-zinc-400 border-b-2 border-transparent transition-all hover:text-zinc-100">
+            📊 SHEET
+        </button>
+        <button id="btn-tab-decoder" onclick="tabViewSwitcher('decoder')" class="py-3.5 text-zinc-400 border-b-2 border-transparent transition-all hover:text-zinc-100">
+            📡 DECODER
+        </button>
+        <button id="btn-tab-roller" onclick="tabViewSwitcher('roller')" class="py-3.5 text-zinc-400 border-b-2 border-transparent transition-all hover:text-zinc-100">
+            🎲 VTMROLL MATRIX
+        </button>
+        <button id="btn-tab-monitors" onclick="tabViewSwitcher('monitors')" class="py-3.5 text-zinc-400 border-b-2 border-transparent transition-all hover:text-zinc-100">
+            🩸 VITALS & BLOOD
+        </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 relative z-10">
+        
+        <!-- ================= TAB 1: COGNITIVE SHEET WORKSPACE ================= -->
+        <div id="panel-sheet" class="space-y-6 mobile-tab-panel hidden">
+            
+            <!-- PORTRAIT PARALLEL TWO-COLUMN WORKSPACE: ATTRIBUTES & SKILLS -->
+            <div class="bg-zinc-950/90 border border-zinc-850 p-4 sm:p-5 rounded-xl shadow-xl space-y-4">
+                <div class="border-b border-zinc-800 pb-2 flex justify-between items-center">
+                    <h2 class="gothic-header text-red-500 text-xs font-bold tracking-widest uppercase">Attributes & Skills Workspace</h2>
+                    <span class="text-[8px] text-zinc-500 uppercase tracking-widest">Click cards to stage for VTMROLL Matrix</span>
+                </div>
+
+                <!-- GUARANTEED PARALLEL 2-COLUMN GRID -->
+                <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                    
+                    <!-- LEFT PARALLEL: PROMINENT CORE ATTRIBUTES -->
+                    <div class="space-y-4 border-r border-zinc-850/60 pr-2 sm:pr-4">
+                        <span class="text-[9px] uppercase font-bold text-red-500 tracking-wider block border-b border-zinc-900 pb-1">Stage Attribute</span>
+                        
+                        <!-- Physical Attribute Cards -->
+                        <div class="space-y-1.5">
+                            <span class="text-[8px] uppercase font-bold text-zinc-500 tracking-widest block font-mono pl-1">Physical</span>
+                            <div onclick="stageAttribute('Strength', 1, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Strength">
+                                <span class="text-[11px] text-zinc-300">Strength</span>
+                                <div id="wave-Strength" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Dexterity', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Dexterity">
+                                <span class="text-[11px] text-zinc-300">Dexterity</span>
+                                <div id="wave-Dexterity" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Stamina', 2, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Stamina">
+                                <span class="text-[11px] text-zinc-300">Stamina</span>
+                                <div id="wave-Stamina" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                        </div>
+
+                        <!-- Social Attribute Cards -->
+                        <div class="space-y-1.5">
+                            <span class="text-[8px] uppercase font-bold text-zinc-500 tracking-widest block font-mono pl-1">Social</span>
+                            <div onclick="stageAttribute('Charisma', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Charisma">
+                                <span class="text-[11px] text-zinc-300">Charisma</span>
+                                <div id="wave-Charisma" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Manipulation', 2, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Manipulation">
+                                <span class="text-[11px] text-zinc-300">Manipulation</span>
+                                <div id="wave-Manipulation" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Composure', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Composure">
+                                <span class="text-[11px] text-zinc-300">Composure</span>
+                                <div id="wave-Composure" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                        </div>
+
+                        <!-- Mental Attribute Cards -->
+                        <div class="space-y-1.5">
+                            <span class="text-[8px] uppercase font-bold text-red-500 tracking-widest block font-mono pl-1">Mental</span>
+                            <div onclick="stageAttribute('Intelligence', 4, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-red-950/10 hover:bg-red-950/25 border border-red-900/30 rounded cursor-pointer transition-all duration-150 attr-staged-glow gap-1" id="attr-Intelligence">
+                                <span class="text-[11px] font-bold text-red-400">Intelligence</span>
+                                <div id="wave-Intelligence" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Wits', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Wits">
+                                <span class="text-[11px] text-zinc-300">Wits</span>
+                                <div id="wave-Wits" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageAttribute('Resolve', 4, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-red-950/10 hover:bg-red-950/25 border border-red-900/30 rounded cursor-pointer transition-all duration-150 gap-1" id="attr-Resolve">
+                                <span class="text-[11px] font-bold text-red-400">Resolve</span>
+                                <div id="wave-Resolve" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT PARALLEL: HIGH-CONTRAST SKILL SELECTION -->
+                    <div class="space-y-4 pl-1">
+                        <span class="text-[9px] uppercase font-bold text-amber-500 tracking-wider block border-b border-zinc-900 pb-1">Stage Skill</span>
+                        
+                        <div class="space-y-1.5">
+                            <div onclick="stageSkill('Insight', 2, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Insight">
+                                <span class="text-[11px] text-zinc-300">Insight</span>
+                                <div id="wave-Insight" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Awareness', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Awareness">
+                                <span class="text-[11px] text-zinc-300">Awareness</span>
+                                <div id="wave-Awareness" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Investigation', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Investigation">
+                                <span class="text-[11px] text-zinc-300">Investigation</span>
+                                <div id="wave-Investigation" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Medicine', 1, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Medicine">
+                                <span class="text-[11px] text-zinc-300">Medicine</span>
+                                <div id="wave-Medicine" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Occult', 3, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Occult">
+                                <span class="text-[11px] text-zinc-300 font-mono">Occult</span>
+                                <div id="wave-Occult" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Persuasion', 2, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Persuasion">
+                                <span class="text-[11px] text-zinc-300">Persuasion</span>
+                                <div id="wave-Persuasion" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Science', 2, this)" class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2.5 bg-zinc-900/20 hover:bg-zinc-900/40 border border-zinc-850 rounded cursor-pointer transition-all duration-150 gap-1" id="skill-Science">
+                                <span class="text-[11px] text-zinc-300">Science</span>
+                                <div id="wave-Science" class="tracking-widest font-mono text-[10px] select-none"></div>
+                            </div>
+                            <div onclick="stageSkill('Stealth', 4, this)" class="flex flex-col justify-center p-2.5 bg-red-950/10 hover:bg-red-950/25 border border-red-900/30 rounded cursor-pointer transition-all duration-150" id="skill-Stealth">
+                                <div class="flex justify-between items-center w-full">
+                                    <span class="text-[11px] font-bold text-red-400 leading-none">Stealth</span>
+                                    <div id="wave-Stealth" class="tracking-widest font-mono text-[10px] select-none"></div>
+                                </div>
+                                <span class="text-[8px] text-zinc-500 font-bold uppercase block mt-1 tracking-wider">Spec: Break-ins</span>
+                            </div>
+                            <div onclick="stageSkill('Technology', 2, this)" class="flex flex-col justify-center p-2.5 bg-red-950/10 hover:bg-red-950/25 border border-red-900/30 rounded cursor-pointer transition-all duration-150 skill-staged-glow" id="skill-Technology">
+                                <div class="flex justify-between items-center w-full">
+                                    <span class="text-[11px] font-bold text-red-400 leading-none">Technology</span>
+                                    <div id="wave-Technology" class="tracking-widest font-mono text-[10px] select-none"></div>
+                                </div>
+                                <span class="text-[8px] text-zinc-500 font-bold uppercase block mt-1 tracking-wider">Spec: Radio</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- EXTREME READABILITY ADVANTAGES & FLAWS TERMINAL -->
+            <div class="bg-zinc-950/90 border border-zinc-850 p-5 rounded-xl shadow-xl space-y-4">
+                <h3 class="gothic-header text-red-500 text-xs font-bold tracking-widest border-b border-zinc-800 pb-2 uppercase">Advantages & Flaws Terminal</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <!-- Merits column [Emerald Theme] -->
+                    <div class="space-y-2">
+                        <span class="text-[9px] uppercase font-bold text-emerald-500 tracking-wider block border-b border-zinc-850 pb-1 font-mono">Functional Merits</span>
+                        <div class="space-y-1.5 font-mono text-[10px]">
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Haven: Secure Homebase</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Secure private hideout (1-apartment base).</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Haven Spec: Cell</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Configured room designed to safely confine subjects.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Resources: Wealth</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Small disposable savings & steady hardware income.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Check the Trunk</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Fast, organized retrieval of vehicle/safehouse components.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Mask: Fake Identity</span><span class="text-emerald-500 font-bold">//\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Forged official technician registration and paper trails.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Fame: Selected Fans</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Cult following among local radio amateurs/tinkers.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Contacts: Informants</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Mortals scattered in Berlin/NY radio shops.</p>
+                            </div>
+                            <div class="p-2 bg-emerald-950/10 border border-emerald-900/20 rounded">
+                                <div class="flex justify-between font-bold text-zinc-300"><span>Linguistics</span><span class="text-emerald-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-500 mt-0.5">Fluent translation knowledge: Serbo-Croatian & German.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flaws column [Crimson/Amber Theme] -->
+                    <div class="space-y-2">
+                        <span class="text-[9px] uppercase font-bold text-red-500 tracking-wider block border-b border-zinc-850 pb-1 font-mono">Structural Weaknesses (Flaws)</span>
+                        <div class="space-y-1.5 font-mono text-[10px]">
+                            <div class="p-2 bg-red-950/10 border border-red-900/20 rounded">
+                                <div class="flex justify-between font-bold text-red-400"><span>Ugly (Social Risk)</span><span class="text-red-500 font-bold">//\\\</span></div>
+                                <p class="text-[9px] text-zinc-400 mt-0.5">Gaunt, hollow-cheeked visage. <strong class="text-red-400">-1 die penalty on all Social pools.</strong></p>
+                            </div>
+                            <div class="p-2 bg-red-950/10 border border-red-900/20 rounded">
+                                <div class="flex justify-between font-bold text-red-400"><span>Creepy Haven Flaw</span><span class="text-red-500 font-bold">/\\\\</span></div>
+                                <p class="text-[9px] text-zinc-400 mt-0.5">Your home resembles a chaotic scrap yard of loose humming components.</p>
+                            </div>
+                            <div class="p-2 bg-red-950/10 border border-red-900/20 rounded">
+                                <div class="flex justify-between font-bold text-red-400"><span>Known Blankbody</span><span class="text-red-500 font-bold">//\\\</span></div>
+                                <p class="text-[9px] text-zinc-400 mt-0.5">Targeted on agency lists. Security forces actively track your signals.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 2: DECODER TUNER (MADNESS TELEMETRIES) ================= -->
+        <div id="panel-decoder" class="space-y-6 mobile-tab-panel hidden">
+            
+            <!-- COGNITIVE TUNING CONTROLLER -->
+            <div id="radio-dial-box" class="bg-zinc-950 border border-zinc-850 p-5 rounded-xl shadow-2xl transition-all duration-300">
+                <div class="flex justify-between items-center border-b border-zinc-800 pb-2 mb-3">
+                    <span class="gothic-header text-[9px] tracking-wider uppercase text-zinc-400 font-mono">Mind Wave Tuner</span>
+                    <div class="flex items-center gap-1 font-bold">
+                        <span id="numeric-mhz-indicator" class="digital-font text-xl text-red-500 animate-pulse">93.7</span>
+                        <span class="text-[9px] text-zinc-500">MHz</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <input type="range" id="mhz-analog-slider" min="937" max="1082" value="937" step="5" oninput="slideMentalTuner(this.value)" class="w-full h-1.5 bg-zinc-900 rounded appearance-none cursor-pointer accent-red-600 border border-zinc-800">
+                    <div class="flex justify-between text-[8px] text-zinc-500 font-mono uppercase tracking-widest">
+                        <span class="text-red-500 font-bold">📟 Static Mode</span>
+                        <span class="text-purple-400 font-bold">Tower Mode 🗼</span>
+                    </div>
+                </div>
+
+                <!-- Ambient Madness Telemetry log -->
+                <div id="dynamic-telemetry-readout" class="mt-4 bg-zinc-900/30 border border-zinc-850 p-4 rounded-lg text-xs space-y-3 min-h-[140px]">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 3: THE VTMROLL MATRIX (DIRECT INTEGRATION) ================= -->
+        <div id="panel-roller" class="space-y-6 mobile-tab-panel block">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- CONTROL MATRIX PANEL -->
+                <div class="lg:col-span-1 bg-zinc-950/90 border border-zinc-850 p-5 rounded-xl shadow-2xl space-y-5">
+                    
+                    <div class="border-b border-zinc-800 pb-2 flex justify-between items-center">
+                        <h3 class="vampire-header text-red-500 text-xs font-bold tracking-widest uppercase">Matrix Controllers</h3>
+                        <span class="text-[8px] font-mono text-zinc-500">vtmroll.com style</span>
+                    </div>
+
+                    <!-- Dice Pool Calculator -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-300 font-bold uppercase text-[9px] tracking-wider">Total Dice Pool:</span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="adjustRawDicePool(-1)" class="w-6 h-6 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center font-bold text-zinc-300">-</button>
+                                <span id="v5-raw-dice-pool-val" class="digital-font text-sm text-red-500 font-bold w-6 text-center">6</span>
+                                <button onclick="adjustRawDicePool(1)" class="w-6 h-6 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center font-bold text-zinc-300">+</button>
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-zinc-500 leading-tight">
+                            * Selected stats: <strong id="matrix-source-readout" class="text-zinc-400">Intelligence (4) + Technology (2) = 6</strong>. Use sheet tab to auto-load other Attributes and Skills!
+                        </p>
+                    </div>
+
+                    <!-- Target Difficulty Selector -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-300 font-bold uppercase text-[9px] tracking-wider">Target Difficulty:</span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="adjustDifficultyVal(-1)" class="w-6 h-6 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center font-bold text-zinc-300">-</button>
+                                <span id="v5-difficulty-val" class="digital-font text-sm text-amber-500 font-bold w-6 text-center">3</span>
+                                <button onclick="adjustDifficultyVal(1)" class="w-6 h-6 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center font-bold text-zinc-300">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hunger Tracker Sync -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-red-500 font-bold uppercase text-[9px] tracking-wider">Hunger Mod:</span>
+                            <span id="matrix-hunger-display" class="font-bold text-red-400 bg-red-950/85 border border-red-900 px-2 py-0.5 rounded text-[10px]">1 / 5</span>
+                        </div>
+                        <input type="range" id="matrix-hunger-slider" min="0" max="5" value="1" oninput="slideMatrixHunger(this.value)" class="w-full h-1.5 bg-zinc-900 rounded appearance-none cursor-pointer accent-red-600 border border-zinc-800">
+                    </div>
+
+                    <!-- Malkavian Delusion switch -->
+                    <div class="bg-purple-950/10 border border-purple-900/35 p-3 rounded-lg flex items-center justify-between text-xs">
+                        <div class="space-y-0.5">
+                            <span class="text-purple-400 font-bold text-[9px] uppercase tracking-wider block leading-none">Malkavian Delusion</span>
+                            <p class="text-[9px] text-zinc-400 leading-tight">Apply -2 penalty to Dex, Man, Comp, Wits.</p>
+                        </div>
+                        <button id="matrix-compulsion-override-btn" onclick="toggleDelusionCompulsion()" class="px-2.5 py-1.5 bg-zinc-900 text-purple-400 border border-purple-900/40 hover:bg-purple-900/20 rounded font-bold text-[9px] transition-all">
+                            OFF [No Penalty]
+                        </button>
+                    </div>
+
+                    <!-- Trigger Roll Buttons -->
+                    <div class="grid grid-cols-1 gap-2 pt-2">
+                        <button onclick="executeMatrixRoll()" class="w-full bg-red-800 hover:bg-red-700 text-white font-mono text-xs font-bold uppercase py-3 rounded-lg transition-all tracking-widest shadow-md">
+                            DECODE MATRIX (ROLL POOL)
+                        </button>
+                        <button onclick="executeRouseCheck()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 font-mono text-xs font-bold uppercase py-2 rounded-lg transition-all tracking-widest shadow-md">
+                            EXECUTE ROUSE CHECK
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- SCREEN READOUT & TERMINAL MATRIX DISPLAY -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Main VTMROLL Output Display -->
+                    <div id="v5-roll-terminal" class="bg-zinc-950 border border-zinc-850 p-5 rounded-xl shadow-2xl space-y-4">
+                        <div class="flex justify-between items-center text-zinc-500 border-b border-zinc-855 pb-1.5">
+                            <span id="v5-roll-title">READY TO ANALYZE MATRIX...</span>
+                            <span id="v5-roll-success-lbl" class="text-red-400 font-bold uppercase tracking-wider">0 Successes</span>
+                        </div>
+                        
+                        <!-- Dice tray showing actual SVG style numbers -->
+                        <div id="v5-roll-dice-tray" class="flex flex-wrap gap-2 py-2 min-h-[50px]">
+                            <span class="text-zinc-600 text-xs italic">Dice outputs will render here...</span>
+                        </div>
+
+                        <!-- Verdict Output -->
+                        <div id="v5-roll-verdict" class="text-zinc-400 border-t border-zinc-850 pt-3 text-[11px] leading-relaxed">
+                            Select Attribute and Skill from "SHEET" or configure custom variables on the left. Press DECODE MATRIX to evaluate V5 systems.
+                        </div>
+
+                        <!-- Willpower Re-roll interactive block -->
+                        <div id="willpower-reroll-wrapper" class="hidden bg-purple-950/15 border border-purple-900/40 p-3 rounded-lg flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                            <div class="space-y-0.5">
+                                <span class="text-purple-400 font-bold text-[9px] uppercase tracking-wider block">Willpower Recovery option</span>
+                                <p class="text-[9px] text-zinc-400 leading-tight">Reroll up to three non-Hunger failure dice.</p>
+                            </div>
+                            <button onclick="triggerWillpowerReroll()" class="px-3 py-1.5 bg-purple-900 hover:bg-purple-800 text-white font-mono text-[9px] font-bold uppercase tracking-widest rounded-lg transition-all">
+                                SPEND WILLPOWER & REROLL
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Log History Database -->
+                    <div class="bg-zinc-950/90 border border-zinc-850 p-5 rounded-xl shadow-xl space-y-3">
+                        <h4 class="vampire-header text-red-500 text-xs font-bold tracking-widest uppercase border-b border-zinc-850 pb-1.5">Rolling Telemetries Database</h4>
+                        <div id="v5-rolls-database-log" class="max-h-[160px] overflow-y-auto space-y-2 text-[10px] font-mono pr-2">
+                            <p class="text-zinc-600 italic">No historical telemetry compiled in this session.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 4: VITALS & BLOOD MATRIX ================= -->
+        <div id="panel-monitors" class="space-y-6 mobile-tab-panel hidden">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- VITALS INTERACTIVE MONITOR -->
+                <div class="bg-zinc-950/90 border border-zinc-800/80 p-5 rounded-xl shadow-xl space-y-4">
+                    <h2 class="gothic-header text-red-500 text-xs font-bold tracking-widest border-b border-zinc-800 pb-2 uppercase">Vitals Monitor</h2>
+                    
+                    <!-- Health Track click interaction -->
+                    <div class="space-y-1.5">
+                        <span class="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block font-mono">Health track (5 Dots):</span>
+                        <div class="flex gap-2">
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-red-800 bg-red-950/10 rounded flex items-center justify-center font-bold text-red-500 cursor-pointer hover:bg-red-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-red-800 bg-red-950/10 rounded flex items-center justify-center font-bold text-red-500 cursor-pointer hover:bg-red-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-red-800 bg-red-950/10 rounded flex items-center justify-center font-bold text-red-500 cursor-pointer hover:bg-red-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-zinc-800 bg-zinc-900/40 rounded flex items-center justify-center font-bold text-zinc-400 cursor-pointer hover:bg-zinc-800 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-zinc-800 bg-zinc-900/40 rounded flex items-center justify-center font-bold text-zinc-400 cursor-pointer hover:bg-zinc-800 select-none"></div>
+                        </div>
+                    </div>
+
+                    <!-- Willpower Track click interaction -->
+                    <div class="space-y-1.5">
+                        <span class="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block font-mono">Willpower track (7 Dots):</span>
+                        <div class="flex flex-wrap gap-2">
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-purple-800 bg-purple-950/10 rounded flex items-center justify-center font-bold text-purple-400 cursor-pointer hover:bg-purple-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-purple-800 bg-purple-950/10 rounded flex items-center justify-center font-bold text-purple-400 cursor-pointer hover:bg-purple-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-purple-800 bg-purple-950/10 rounded flex items-center justify-center font-bold text-purple-400 cursor-pointer hover:bg-purple-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-purple-800 bg-purple-950/10 rounded flex items-center justify-center font-bold text-purple-400 cursor-pointer hover:bg-purple-900/20 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-zinc-800 bg-zinc-900/40 rounded flex items-center justify-center font-bold text-zinc-400 cursor-pointer hover:bg-zinc-800 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-zinc-800 bg-zinc-900/40 rounded flex items-center justify-center font-bold text-zinc-400 cursor-pointer hover:bg-zinc-800 select-none"></div>
+                            <div onclick="toggleSystemCell(this)" class="w-7 h-7 border border-zinc-800 bg-zinc-900/40 rounded flex items-center justify-center font-bold text-zinc-400 cursor-pointer hover:bg-zinc-800 select-none"></div>
+                        </div>
+                    </div>
+
+                    <!-- Humanity -->
+                    <div class="space-y-1">
+                        <label class="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block font-mono">Humanity (7 Dots):</label>
+                        <div id="wave-Humanity" class="tracking-widest text-xs select-none"></div>
+                    </div>
+
+                    <p class="text-[8px] text-zinc-500 leading-tight">
+                        * Click Status nodes: 1x for Superficial damage (/), 2x for Aggravated damage (X). 3x to clear.
+                    </p>
+                </div>
+
+                <!-- ANALOG DIAGNOSTIC DECK: EXTREMELY READABLE BLOOD POTENCY & PASSIVE MECHANICS -->
+                <div class="bg-zinc-950/95 border-2 border-red-950 p-5 rounded-xl shadow-[0_0_15px_rgba(153,27,27,0.2)] space-y-4">
+                    <div class="flex justify-between items-center border-b border-zinc-800 pb-2">
+                        <h2 class="gothic-header text-red-500 text-xs font-bold tracking-widest uppercase font-mono">Vampyric Blood Diagnostics</h2>
+                        <span class="text-[8px] text-red-500 font-mono animate-pulse uppercase">Active BP Array</span>
+                    </div>
+
+                    <!-- Blood Potency Level Header -->
+                    <div class="flex justify-between items-center bg-zinc-900/60 p-3 rounded border border-zinc-800/80">
+                        <div>
+                            <span class="text-[8px] uppercase tracking-wider font-bold text-zinc-500 font-mono block">V5 Status Level</span>
+                            <span class="text-zinc-100 font-bold text-xs">Blood Potency 1</span>
+                        </div>
+                        <div id="wave-BloodPotency" class="tracking-widest font-mono text-xs select-none"></div>
+                    </div>
+
+                    <!-- Dynamic Hardware readout grids -->
+                    <div class="grid grid-cols-2 gap-2 text-zinc-300 font-mono text-[10px]">
+                        
+                        <!-- Surge -->
+                        <div class="p-2.5 bg-zinc-900/35 border border-zinc-800/70 rounded">
+                            <span class="text-zinc-500 block font-bold uppercase text-[8px] mb-0.5">Blood Surge</span>
+                            <span class="text-red-400 font-bold text-xs block">+1 Die</span>
+                            <p class="text-[8px] text-zinc-500 leading-none mt-1">Add 1 bonus die to any matching test array.</p>
+                        </div>
+
+                        <!-- Mend -->
+                        <div class="p-2.5 bg-zinc-900/35 border border-zinc-800/70 rounded">
+                            <span class="text-zinc-500 block font-bold uppercase text-[8px] mb-0.5">Mend Damage</span>
+                            <span class="text-red-400 font-bold text-xs block">2 Superficial</span>
+                            <p class="text-[8px] text-zinc-500 leading-none mt-1">Restores 2 superficial health markers per Rouse.</p>
+                        </div>
+
+                        <!-- Rouse Re-Roll -->
+                        <div class="p-2.5 bg-zinc-900/35 border border-zinc-800/70 rounded">
+                            <span class="text-zinc-500 block font-bold uppercase text-[8px] mb-0.5">Rouse Re-roll</span>
+                            <span class="text-red-400 font-bold text-xs block">Level 1</span>
+                            <p class="text-[8px] text-zinc-500 leading-none mt-1">Re-roll rouse tests for Level 1 powers.</p>
+                        </div>
+
+                        <!-- Bane Severity -->
+                        <div class="p-2.5 bg-zinc-900/35 border border-zinc-800/70 rounded">
+                            <span class="text-zinc-500 block font-bold uppercase text-[8px] mb-0.5">Bane Severity</span>
+                            <span class="text-red-400 font-bold text-xs block">Severity: 2</span>
+                            <p class="text-[8px] text-zinc-500 leading-none mt-1">Minimum target score for Clan Malkavian bane checks.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Large Feeding Restriction Readout -->
+                    <div class="p-3 bg-red-950/15 border border-red-900/30 rounded-lg">
+                        <span class="text-red-500 block font-bold uppercase font-mono text-[8px] tracking-wider mb-1">V5 Active Feeding Restriction</span>
+                        <p class="text-zinc-300 text-[10px] leading-relaxed font-mono">
+                            <strong>Animal and bagged blood</strong> slake only half the normal Hunger score. Finding warm targets is required to completely zero out.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- CORE INTERACTIVE CONTROLLER -->
+    <script>
+        // Baseline staged selections
+        let currentAttr = 'Intelligence';
+        let currentAttrVal = 4;
+        let currentSkill = 'Technology';
+        let currentSkillVal = 2;
+
+        let activeMhz = 937;
+        let activeHunger = 1;
+        let delusionCompulsionIsOn = false;
+        let targetDifficulty = 3;
+
+        // Tracks for the willpower reroll features (vtmroll.com style)
+        let lastDiceRolledArray = []; // Store details of last roll: {type: 'normal'|'hunger', val: number}
+
+        // Stat configurations from Source of Truth (PDF)
+        const attributeValues = {
+            Strength: 1,
+            Dexterity: 3,
+            Stamina: 2,
+            Charisma: 3,
+            Manipulation: 2,
+            Composure: 3,
+            Intelligence: 4,
+            Wits: 3,
+            Resolve: 4
+        };
+
+        const skillValues = {
+            Insight: 2,
+            Awareness: 3,
+            Investigation: 3,
+            Medicine: 1,
+            Occult: 3,
+            Persuasion: 2,
+            Science: 2,
+            Stealth: 4,
+            Technology: 2
+        };
+
+        const madnessProfiles = {
+            static: {
+                title: "📟 COGNITIVE FREQUENCY: COLD STATIC (Tuning Out)",
+                description: "Andross' mind blocks physical space with absolute static hum. Direct surroundings are categorized as garbage signals.",
+                rules: [
+                    "Directly look past interlocutor shoulders to locate background signal nodes.",
+                    "Fidget with metal dials, loose wires, or buttons inside your pockets.",
+                    "Solve deep social issues with clinical scientific calculations instead of emotion."
+                ],
+                quotes: [
+                    "\"Please compress your statement into a shorter bandwidth, it is spilling onto the floor.\"",
+                    "\"The static between worlds is whispering a lovely code about the sky tonight.\"",
+                    "\"I am called Elias today... or is it Andross? The feedback loop is very fuzzy.\""
+                ]
+            },
+            towers: {
+                title: "🗼 COGNITIVE FREQUENCY: TOWER EMISSIONS (Tuning In)",
+                description: "The mental scanner locks into high alignment. Your allies act as supernatural antennas broadcasting thoughts directly to your crown.",
+                rules: [
+                    "Lean uncomfortably close to companion jackets to trace their discipline lines.",
+                    "Interact with jewelry, pins, or buttons as functional fine-tuning dials.",
+                    "React with erratic physical startles to sudden emotional spikes in the vicinity."
+                ],
+                quotes: [
+                    "\"Your frequency just skipped! It went from a soft blue hum to a very high purple spike!\"",
+                    "\"The cellular sub-harmonics of your blood sound like a cello on wet concrete.\"",
+                    "\"Hush! The Voice is using your molar to broadcast. Don't shift!\""
+                ]
+            }
+        };
+
+        // Custom function to generate literal slashes for iconography
+        function buildSlashWaveHtml(active, max = 5, activeClass = 'slash-active-attr') {
+            let html = '';
+            for (let i = 1; i <= max; i++) {
+                if (i <= active) {
+                    html += `<span class="${activeClass}">/</span>`;
+                } else {
+                    html += `<span class="slash-empty">\\</span>`;
+                }
+            }
+            return html;
+        }
+
+        // Initialize and bind all slash indicators to HTML on load
+        function renderStatSlashes() {
+            // Render attributes
+            for (const [name, val] of Object.entries(attributeValues)) {
+                const waveDiv = document.getElementById(`wave-${name}`);
+                if (waveDiv) {
+                    // Check if delusion compulsion modifies these stats
+                    let activeVal = val;
+                    let activeStyle = name === 'Intelligence' || name === 'Resolve' ? 'slash-fill-red text-red-400' : 'slash-fill-red';
+                    if (delusionCompulsionIsOn && ['Dexterity', 'Manipulation', 'Composure', 'Wits'].includes(name)) {
+                        activeVal = Math.max(1, val - 2);
+                        activeStyle = 'slash-fill-amber text-purple-400'; // Visually alert that stats are penalized
+                    }
+                    waveDiv.innerHTML = buildSlashWaveHtml(activeVal, 5, activeStyle);
+                }
+            }
+
+            // Render skills
+            for (const [name, val] of Object.entries(skillValues)) {
+                const waveDiv = document.getElementById(`wave-${name}`);
+                if (waveDiv) {
+                    let activeStyle = name === 'Stealth' || name === 'Technology' ? 'slash-fill-red' : 'slash-fill-amber';
+                    waveDiv.innerHTML = buildSlashWaveHtml(val, 5, activeStyle);
+                }
+            }
+
+            // Render Disciplines (Auspex is 3 dots, Dominate is 1 dot - strictly from sheet)
+            const waveAuspex = document.getElementById('wave-Auspex');
+            if (waveAuspex) {
+                waveAuspex.innerHTML = buildSlashWaveHtml(3, 5, 'slash-fill-red');
+            }
+
+            const waveDominate = document.getElementById('wave-Dominate');
+            if (waveDominate) {
+                waveDominate.innerHTML = buildSlashWaveHtml(1, 5, 'slash-fill-red');
+            }
+
+            // Render background status non-interactive indicators
+            const humanityDiv = document.getElementById('wave-Humanity');
+            if (humanityDiv) {
+                humanityDiv.innerHTML = buildSlashWaveHtml(7, 10, 'slash-fill-emerald font-bold');
+            }
+
+            const bloodPotencyDiv = document.getElementById('wave-BloodPotency');
+            if (bloodPotencyDiv) {
+                bloodPotencyDiv.innerHTML = buildSlashWaveHtml(1, 10, 'slash-fill-red');
+            }
+        }
+
+        // Synthesizer Web Audio context elements
+        let audioCtx = null;
+        let carrierOsc = null;
+        let modulatorOsc = null;
+        let noiseSource = null;
+        let staticVolNode = null;
+        let synthVolNode = null;
+        let synthesizerIsConnected = false;
+
+        function initializeAudioSynth() {
+            try {
+                const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtxClass();
+
+                // Create white noise buffer
+                const bufferSampleCount = audioCtx.sampleRate * 2;
+                const buffer = audioCtx.createBuffer(1, bufferSampleCount, audioCtx.sampleRate);
+                const dataChannel = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSampleCount; i++) {
+                    dataChannel[i] = Math.random() * 2 - 1;
+                }
+
+                noiseSource = audioCtx.createBufferSource();
+                noiseSource.buffer = buffer;
+                noiseSource.loop = true;
+
+                staticVolNode = audioCtx.createGain();
+                staticVolNode.gain.value = 0.02; // Quiet static background
+
+                noiseSource.connect(staticVolNode);
+                staticVolNode.connect(audioCtx.destination);
+                noiseSource.start();
+
+                // Double oscillator clean synthesis
+                carrierOsc = audioCtx.createOscillator();
+                modulatorOsc = audioCtx.createOscillator();
+                const modulationGain = audioCtx.createGain();
+
+                carrierOsc.type = 'sine';
+                carrierOsc.frequency.setValueAtTime(110, audioCtx.currentTime);
+
+                modulatorOsc.type = 'sine';
+                modulatorOsc.frequency.setValueAtTime(3, audioCtx.currentTime);
+                modulationGain.gain.setValueAtTime(10, audioCtx.currentTime);
+
+                synthVolNode = audioCtx.createGain();
+                synthVolNode.gain.value = 0.0;
+
+                modulatorOsc.connect(modulationGain);
+                modulationGain.connect(carrierOsc.frequency);
+                carrierOsc.connect(synthVolNode);
+                synthVolNode.connect(audioCtx.destination);
+
+                carrierOsc.start();
+                modulatorOsc.start();
+
+                synthesizerIsConnected = true;
+                refreshSynthesizerPitches();
+            } catch (error) {
+                console.warn("Audio Context setup was blocked by the browser.", error);
+            }
+        }
+
+        function toggleOscillatorHum() {
+            if (!audioCtx) {
+                initializeAudioSynth();
+                document.getElementById('synth-status-led').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                document.getElementById('synth-status-txt').innerText = "ON";
+                document.getElementById('synth-status-txt').className = "text-emerald-400";
+                return;
+            }
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+                document.getElementById('synth-status-led').className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                document.getElementById('synth-status-txt').innerText = "ON";
+                document.getElementById('synth-status-txt').className = "text-emerald-400";
+            } else if (audioCtx.state === 'running') {
+                audioCtx.suspend();
+                document.getElementById('synth-status-led').className = "w-2.5 h-2.5 rounded-full bg-zinc-700";
+                document.getElementById('synth-status-txt').innerText = "OFF";
+                document.getElementById('synth-status-txt').className = "text-zinc-500";
+            }
+        }
+
+        function refreshSynthesizerPitches() {
+            if (!synthesizerIsConnected || !audioCtx) return;
+
+            const progress = (activeMhz - 937) / (1082 - 937);
+            const time = audioCtx.currentTime;
+
+            if (staticVolNode && synthVolNode && carrierOsc && modulatorOsc) {
+                staticVolNode.gain.setTargetAtTime((1.0 - progress) * 0.03, time, 0.1);
+                synthVolNode.gain.setTargetAtTime(progress * 0.05, time, 0.1);
+
+                const oscFrequency = 110 + (progress * 220);
+                carrierOsc.frequency.setTargetAtTime(oscFrequency, time, 0.15);
+                modulatorOsc.frequency.setTargetAtTime(3 + (progress * 8), time, 0.15);
+
+                document.getElementById('hz-readout').innerText = `${Math.round(oscFrequency)}Hz`;
+            }
+        }
+
+        function slideMentalTuner(value) {
+            activeMhz = parseInt(value);
+            const formattedMhz = (activeMhz / 10).toFixed(1);
+            document.getElementById('numeric-mhz-indicator').innerText = formattedMhz;
+
+            refreshSynthesizerPitches();
+            renderMadnessPanel();
+        }
+
+        // Hunger adjustments on either panel synced
+        function slideHungerRegulator(value) {
+            activeHunger = parseInt(value);
+            syncHungerUIs();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function slideMatrixHunger(value) {
+            activeHunger = parseInt(value);
+            syncHungerUIs();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function syncHungerUIs() {
+            document.getElementById('hud-hunger-display').innerText = `${activeHunger} / 5`;
+            document.getElementById('matrix-hunger-display').innerText = `${activeHunger} / 5`;
+            document.getElementById('hunger-regulator').value = activeHunger;
+            document.getElementById('matrix-hunger-slider').value = activeHunger;
+        }
+
+        // Adjust raw dice pool values (incremental controllers)
+        function adjustRawDicePool(amount) {
+            const currentTotal = currentAttrVal + currentSkillVal;
+            const customAdjusted = Math.max(1, Math.min(30, currentTotal + amount));
+            // Recalculate using custom adjustments
+            // This decouples from sheet temporarily or changes selected defaults
+            currentSkillVal = Math.max(0, customAdjusted - currentAttrVal);
+            syncDicePoolHUD();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function adjustDifficultyVal(amount) {
+            targetDifficulty = Math.max(0, Math.min(10, targetDifficulty + amount));
+            document.getElementById('v5-difficulty-val').innerText = targetDifficulty;
+            evaluateDecoderAutoUpdate();
+        }
+
+        function evaluateDecoderAutoUpdate() {
+            if (!document.getElementById('decoder-results-console').classList.contains('hidden')) {
+                executeCognitiveDecode();
+            }
+        }
+
+        function syncDicePoolHUD() {
+            const rawTotal = currentAttrVal + currentSkillVal;
+            document.getElementById('v5-raw-dice-pool-val').innerText = rawTotal;
+            document.getElementById('hud-staged-skill-val').innerText = `Value: ${currentSkillVal} Dice`;
+            document.getElementById('matrix-source-readout').innerHTML = `${currentAttr} (${currentAttrVal}) + ${currentSkill} (${currentSkillVal}) = ${rawTotal}`;
+        }
+
+        function stageAttribute(name, value, element) {
+            currentAttr = name;
+            currentAttrVal = value;
+
+            // Bind values to staged HUD
+            document.getElementById('hud-staged-attr').innerText = name;
+            document.getElementById('hud-staged-attr-val').innerText = `Value: ${value} Dice`;
+
+            // Clear old high-contrast selections
+            const cards = document.querySelectorAll('[id^="attr-"]');
+            cards.forEach(card => card.classList.remove('attr-staged-glow'));
+
+            // Focus staged element
+            element.classList.add('attr-staged-glow');
+
+            syncDicePoolHUD();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function stageSkill(name, value, element) {
+            currentSkill = name;
+            currentSkillVal = value;
+
+            // Bind values to staged HUD
+            document.getElementById('hud-staged-skill').innerText = name;
+            document.getElementById('hud-staged-skill-val').innerText = `Value: ${value} Dice`;
+
+            // Clear old high-contrast selections
+            const cards = document.querySelectorAll('[id^="skill-"]');
+            cards.forEach(card => card.classList.remove('skill-staged-glow'));
+
+            // Focus staged element
+            element.classList.add('skill-staged-glow');
+
+            syncDicePoolHUD();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function toggleDelusionCompulsion() {
+            delusionCompulsionIsOn = !delusionCompulsionIsOn;
+            const btn = document.getElementById('compulsion-override-btn');
+            const matrixBtn = document.getElementById('matrix-compulsion-override-btn');
+
+            if (delusionCompulsionIsOn) {
+                const activeStyle = "px-2.5 py-1.5 bg-purple-900 text-white border border-purple-400 rounded font-bold text-[9px] transition-all shadow-[0_0_10px_rgba(168,85,247,0.4)]";
+                btn.className = activeStyle;
+                btn.innerText = "ACTIVE [-2 Penalty]";
+                matrixBtn.className = activeStyle;
+                matrixBtn.innerText = "ACTIVE [-2 Penalty]";
+            } else {
+                const inactiveStyle = "px-2.5 py-1.5 bg-zinc-900 text-purple-400 border border-purple-900/40 hover:bg-purple-900/20 rounded font-bold text-[9px] transition-all";
+                btn.className = inactiveStyle;
+                btn.innerText = "OFF [No Penalty]";
+                matrixBtn.className = inactiveStyle;
+                matrixBtn.innerText = "OFF [No Penalty]";
+            }
+
+            // Redraw slashes to reflect updated modified stats
+            renderStatSlashes();
+
+            // Re-fetch active attribute value to adjust staged panel if changed
+            const stagedVal = attributeValues[currentAttr];
+            let activeStagedAttrVal = stagedVal;
+            if (delusionCompulsionIsOn && ['Dexterity', 'Manipulation', 'Composure', 'Wits'].includes(currentAttr)) {
+                activeStagedAttrVal = Math.max(1, stagedVal - 2);
+            }
+            document.getElementById('hud-staged-attr-val').innerText = `Value: ${activeStagedAttrVal} Dice`;
+
+            syncDicePoolHUD();
+            evaluateDecoderAutoUpdate();
+        }
+
+        function toggleSystemCell(element) {
+            const val = element.innerText;
+            if (val === '') {
+                element.innerText = '/';
+                element.className = element.className.replace('text-zinc-400', 'text-red-500').replace('text-purple-400', 'text-purple-500');
+            } else if (val === '/') {
+                element.innerText = 'X';
+            } else {
+                element.innerText = '';
+            }
+        }
+
+        // Tabs controller
+        function tabViewSwitcher(tabId) {
+            // Hide all tab panels
+            const panels = document.querySelectorAll('.mobile-tab-panel');
+            panels.forEach(panel => {
+                panel.classList.add('hidden');
+                panel.classList.remove('block');
+            });
+
+            // Show active panel
+            const activePanel = document.getElementById('panel-' + tabId);
+            activePanel.classList.remove('hidden');
+            activePanel.classList.add('block');
+
+            // Reset tab selectors
+            const buttons = document.querySelectorAll('[id^="btn-tab-"]');
+            buttons.forEach(btn => {
+                btn.classList.remove('text-red-500', 'border-red-500', 'bg-red-950/10');
+                btn.classList.add('text-zinc-400', 'border-transparent');
+            });
+
+            const activeBtn = document.getElementById('btn-tab-' + tabId);
+            activeBtn.classList.add('text-red-500', 'border-red-500', 'bg-red-950/10');
+            activeBtn.classList.remove('text-zinc-400', 'border-transparent');
+        }
+
+        function renderMadnessPanel() {
+            const isStaticMode = activeMhz < 1010;
+            const profile = isStaticMode ? madnessProfiles.static : madnessProfiles.towers;
+            const outputPanel = document.getElementById('dynamic-telemetry-readout');
+            const containerBox = document.getElementById('radio-dial-box');
+
+            if (isStaticMode) {
+                containerBox.className = "bg-zinc-950 border border-zinc-855 p-5 rounded-xl shadow-2xl transition-all duration-300";
+            } else {
+                containerBox.className = "bg-zinc-950 border-2 border-purple-900/60 p-5 rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.15)] transition-all duration-300";
+            }
+
+            const ruleItems = profile.rules.map(r => `<li>${r}</li>`).join('');
+            const quoteItems = profile.quotes.map(q => `<p class="italic ${isStaticMode ? 'text-red-400 border-red-900/40' : 'text-purple-400 border-purple-900/40'} pl-3 border-l-2">${q}</p>`).join('');
+
+            outputPanel.innerHTML = `
+                <div class="space-y-3 font-mono text-xs">
+                    <span class="font-bold text-[10px] block uppercase tracking-widest ${isStaticMode ? 'text-red-400' : 'text-purple-400'}">${profile.title}</span>
+                    <p class="text-zinc-400 text-[11px] leading-relaxed">${profile.description}</p>
+                    <div class="h-[1px] bg-zinc-800"></div>
+                    <div>
+                        <span class="text-[9px] uppercase tracking-wider text-zinc-500 font-bold block mb-1">Coping Guidelines:</span>
+                        <ul class="list-disc pl-4 text-[10px] text-zinc-300 space-y-1 font-sans">${ruleItems}</ul>
+                    </div>
+                    <div class="h-[1px] bg-zinc-800"></div>
+                    <div class="space-y-2">
+                        <span class="text-[9px] uppercase tracking-wider text-zinc-500 font-bold block mb-1">Radio Transmissions:</span>
+                        ${quoteItems}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Main evaluate decoder function (mirrors vtmroll.com engine logic)
+        function executeMatrixRoll() {
+            let activeAttributeVal = attributeValues[currentAttr];
+
+            // Apply Malkavian Delusion penalties if active
+            let appliesPenalty = false;
+            if (delusionCompulsionIsOn) {
+                const penalizedNames = ['Dexterity', 'Manipulation', 'Composure', 'Wits'];
+                if (penalizedNames.includes(currentAttr)) {
+                    appliesPenalty = true;
+                }
+            }
+
+            const penaltyValue = appliesPenalty ? 2 : 0;
+            const targetPool = Math.max(1, (activeAttributeVal + currentSkillVal) - penaltyValue);
+
+            // Populate active database variables
+            lastDiceRolledArray = [];
+
+            const hungerCount = Math.min(activeHunger, targetPool);
+            const standardCount = targetPool - hungerCount;
+
+            let successes = 0;
+            let regularTens = 0;
+            let hungerTens = 0;
+            let hungerOnes = 0;
+
+            // Generate standard d10 rolls
+            for (let i = 0; i < standardCount; i++) {
+                const roll = Math.floor(Math.random() * 10) + 1;
+                lastDiceRolledArray.push({ type: 'normal', val: roll, rerolled: false });
+                if (roll >= 6) successes++;
+                if (roll === 10) regularTens++;
+            }
+
+            // Generate Hunger d10 rolls
+            for (let i = 0; i < hungerCount; i++) {
+                const roll = Math.floor(Math.random() * 10) + 1;
+                lastDiceRolledArray.push({ type: 'hunger', val: roll, rerolled: false });
+                if (roll >= 6) successes++;
+                if (roll === 10) hungerTens++;
+                if (roll === 1) hungerOnes++;
+            }
+
+            renderConsoleOutputs(successes, regularTens, hungerTens, hungerOnes, targetPool, penaltyValue);
+        }
+
+        // Standard console renderer
+        function renderConsoleOutputs(successes, regularTens, hungerTens, hungerOnes, targetPool, penaltyValue) {
+            const consoleBox = document.getElementById('v5-roll-terminal');
+            const resultBox = document.getElementById('roll-console-box');
+            consoleBox.classList.remove('hidden');
+
+            document.getElementById('v5-roll-title').innerHTML = `
+                MATRIX RESOLVED: [${targetPool} Dice] 
+                ${penaltyValue > 0 ? `<span class="text-purple-400 font-bold">(-2 Penalty)</span>` : ''}
+            `;
+
+            // Calculate critical success pairs
+            const totalTens = regularTens + hungerTens;
+            const criticalPairs = Math.floor(totalTens / 2);
+            const absoluteSuccesses = successes + (criticalPairs * 2);
+
+            document.getElementById('v5-roll-success-lbl').innerText = `${absoluteSuccesses} Success${absoluteSuccesses === 1 ? '' : 'es'}`;
+
+            // Build d10 elements in the visual tray
+            const diceTray = document.getElementById('v5-roll-dice-tray');
+            diceTray.innerHTML = '';
+
+            lastDiceRolledArray.forEach((item, index) => {
+                const die = document.createElement('div');
+                let styling = '';
+                let badge = 'd10';
+
+                if (item.type === 'hunger') {
+                    badge = 'HUNGER';
+                    styling = item.val === 10 
+                        ? 'bg-red-600 text-white border-yellow-400 font-black animate-pulse' 
+                        : item.val === 1 
+                        ? 'bg-zinc-950 text-red-500 border-red-600' 
+                        : item.val >= 6 
+                        ? 'bg-red-950 text-red-100 border-red-800' 
+                        : 'bg-[#150406] text-red-900 border-zinc-950';
+                } else {
+                    styling = item.val === 10 
+                        ? 'bg-zinc-100 text-zinc-950 border-yellow-500 font-black' 
+                        : item.val >= 6 
+                        ? 'bg-zinc-800 text-zinc-100 border-zinc-700' 
+                        : 'bg-zinc-950 text-zinc-600 border-zinc-900';
+                }
+
+                // Append custom identifiers for rerolls
+                if (item.rerolled) {
+                    styling += ' border-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]';
+                }
+
+                die.className = `w-10 h-10 flex flex-col items-center justify-center relative font-bold text-xs rounded border transition-transform hover:scale-105 ${styling}`;
+                die.innerHTML = `
+                    <span class="text-[6px] text-stone-500 absolute top-0.5 font-sans">${badge}</span>
+                    <span class="mt-1">${item.val}</span>
+                `;
+                diceTray.appendChild(die);
+            });
+
+            // Build evaluation details
+            let verdict = "";
+            const isCritSuccess = criticalPairs > 0;
+            const isMessyCrit = isCritSuccess && (hungerTens > 0);
+            const isFailure = absoluteSuccesses === 0;
+            const isBestialFailure = isFailure && (hungerOnes > 0);
+
+            // Margin calculations
+            const marginOfResult = absoluteSuccesses - targetDifficulty;
+
+            if (isMessyCrit) {
+                verdict = `<strong class="text-red-400">⚠️ MESSY CRITICAL:</strong> Achieved a phenomenal victory, but the raw hunger of the Blood leaks into physical reality. Prepare for a complication or Masquerade compromise!`;
+            } else if (isBestialFailure) {
+                verdict = `<strong class="text-red-600">💀 BESTIAL FAILURE:</strong> Signal dropped completely. Your Hunger hijacked Andross' motor function. The Beast performs an uncontrolled action in your place!`;
+            } else if (isCritSuccess) {
+                verdict = `<strong class="text-emerald-400">⭐ CRITICAL SUCCESS:</strong> Clean signal transmission! You achieve your goals perfectly without background delay or structural interference.`;
+            } else if (absoluteSuccesses >= targetDifficulty) {
+                verdict = `<strong class="text-zinc-200">✓ SIGNAL DECODED: PASS (Margin: +${marginOfResult}).</strong> Minimum transmission requirements were satisfied. The task resolves successfully.`;
+            } else {
+                verdict = `<strong class="text-stone-500">❌ SCAN TIMEOUT: FAILURE (Margin: ${marginOfResult}).</strong> The task failed to resolve.`;
+            }
+
+            document.getElementById('v5-roll-verdict').innerHTML = verdict;
+
+            // Manage Willpower re-roll button visibility (vtmroll.com standard: cannot reroll hunger dice or successes)
+            const standardFailuresCount = lastDiceRolledArray.filter(d => d.type === 'normal' && d.val < 6).length;
+            const reRollBtnBox = document.getElementById('willpower-reroll-wrapper');
+            if (standardFailuresCount > 0 && !isBestialFailure && !isMessyCrit) {
+                reRollBtnBox.classList.remove('hidden');
+            } else {
+                reRollBtnBox.classList.add('hidden');
+            }
+
+            // Append to historical logging database
+            logResultToDatabase(absoluteSuccesses, isMessyCrit, isBestialFailure, targetPool);
+        }
+
+        // Willpower reroll implementation (vtmroll.com: select up to 3 failures to reroll)
+        function triggerWillpowerReroll() {
+            let successes = 0;
+            let regularTens = 0;
+            let hungerTens = 0;
+            let hungerOnes = 0;
+            let rerollCount = 0;
+
+            lastDiceRolledArray = lastDiceRolledArray.map(item => {
+                if (item.type === 'normal' && item.val < 6 && rerollCount < 3) {
+                    const newRoll = Math.floor(Math.random() * 10) + 1;
+                    rerollCount++;
+                    return { type: 'normal', val: newRoll, rerolled: true };
+                }
+                return item;
+            });
+
+            // Re-evaluate outcomes
+            lastDiceRolledArray.forEach(item => {
+                if (item.type === 'normal') {
+                    if (item.val >= 6) successes++;
+                    if (item.val === 10) regularTens++;
+                } else {
+                    if (item.val >= 6) successes++;
+                    if (item.val === 10) hungerTens++;
+                    if (item.val === 1) hungerOnes++;
+                }
+            });
+
+            const totalPool = lastDiceRolledArray.length;
+            renderConsoleOutputs(successes, regularTens, hungerTens, hungerOnes, totalPool, 0);
+
+            // Standard: You can only reroll once per roll, so hide the option
+            document.getElementById('willpower-reroll-wrapper').classList.add('hidden');
+        }
+
+        // Rouse check (1d10, success on 6+, adds hunger on failure)
+        function executeRouseCheck() {
+            const roll = Math.floor(Math.random() * 10) + 1;
+            const success = roll >= 6;
+
+            const consoleBox = document.getElementById('v5-roll-terminal');
+            consoleBox.classList.remove('hidden');
+            document.getElementById('willpower-reroll-wrapper').classList.add('hidden');
+
+            document.getElementById('v5-roll-title').innerHTML = `ROUSE CHECK DETECTED`;
+            document.getElementById('v5-roll-success-lbl').innerText = success ? 'SUCCESS' : 'FAILURE';
+
+            const diceTray = document.getElementById('v5-roll-dice-tray');
+            diceTray.innerHTML = '';
+
+            const die = document.createElement('div');
+            die.className = `w-11 h-11 flex flex-col items-center justify-center relative font-bold text-xs rounded border ${success ? 'bg-zinc-800 text-zinc-100 border-zinc-700' : 'bg-red-950 text-red-100 border-red-800 animate-pulse'}`;
+            die.innerHTML = `
+                <span class="text-[6px] text-stone-500 absolute top-0.5 font-sans">ROUSE</span>
+                <span class="mt-1">${roll}</span>
+            `;
+            diceTray.appendChild(die);
+
+            let verdict = '';
+            if (success) {
+                verdict = `<strong class="text-emerald-400">✓ ROUSE STABLE:</strong> No Hunger gained. Your mystical frequencies remain aligned.`;
+            } else {
+                verdict = `<strong class="text-red-400">⚠️ FREQUENCY SPIKE:</strong> Rouse test failed. <strong class="text-red-500">+1 HUNGER</strong> gained. Sleepers required to recalibrate parameters.`;
+                activeHunger = Math.min(5, activeHunger + 1);
+                syncHungerUIs();
+            }
+
+            document.getElementById('v5-roll-verdict').innerHTML = verdict;
+            logResultToDatabase(success ? 1 : 0, false, false, 1, 'Rouse Check');
+        }
+
+        // Log results to database list
+        function logResultToDatabase(successes, isMessy, isBestial, poolSize, typeLabel = null) {
+            const dbLog = document.getElementById('v5-rolls-database-log');
+            if (dbLog.innerHTML.includes('No historical telemetry')) {
+                dbLog.innerHTML = '';
+            }
+
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            const label = typeLabel || `${currentAttr} + ${currentSkill}`;
+
+            let outcomeClass = 'text-zinc-400';
+            let outcomeText = `${successes} Successes`;
+
+            if (isMessy) {
+                outcomeClass = 'text-red-400 font-bold';
+                outcomeText = 'Messy Critical!';
+            } else if (isBestial) {
+                outcomeClass = 'text-red-600 font-bold';
+                outcomeText = 'Bestial Failure!';
+            }
+
+            const entry = document.createElement('div');
+            entry.className = 'py-1 border-b border-zinc-900/60 flex justify-between items-center';
+            entry.innerHTML = `
+                <span class="text-zinc-500">${timeStr} [${poolSize}d] ${label}</span>
+                <span class="${outcomeClass}">${outcomeText}</span>
+            `;
+            dbLog.insertBefore(entry, dbLog.firstChild);
+        }
+
+        // Trigger rollback cognitive functions (Compatibility Wrapper for Decoder tab rolls)
+        function executeCognitiveDecode() {
+            executeMatrixRoll();
+        }
+
+        // Run baseline setup routines on initialization
+        tabViewSwitcher('roller'); // Start in the dynamic matrix controller
+        renderStatSlashes();
+        renderMadnessPanel();
+    </script>
+</body>
+</html>
